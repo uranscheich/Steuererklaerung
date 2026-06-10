@@ -389,6 +389,9 @@
     .curveAfter{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 7}
     .curveCredit{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6}
     .curveRate{fill:none;stroke:var(--petrol);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .curveRateAfter{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 7}
+    .baselineAllowance{stroke:var(--green);stroke-width:5;stroke-linecap:round}
+    .baselineDeduction{stroke:var(--yellow);stroke-width:5;stroke-linecap:round}
     .thresholdLine{stroke:#8aa9a3;stroke-width:2;stroke-dasharray:5 6}
     .labelText{font-size:13px;fill:#333;font-weight:700}
     .smallText{font-size:12px;fill:#666}
@@ -619,20 +622,20 @@
         <div class="box">
           <div class="box-title">Verschiebung der Steuerkurve</div>
           <div class="box-body">
-            <p>Die blaue Kurve zeigt die Steuer vor der Erklärung. Die grüne gestrichelte Kurve zeigt die Wirkung erklärter Ausgaben: Die Kurve wird nach rechts verschoben, weil ein größerer Teil des Einkommens nicht besteuert wird. Die gelbe Linie erscheint, wenn eine direkte Steuerermäßigung eingestellt wird. Dann verschiebt sich die Kurve nicht, sondern wird nach unten gedrückt.</p>
+            <p>Die blaue Kurve zeigt die Steuer vor der Erklärung. Die grüne gestrichelte Kurve zeigt die Wirkung erklärter Ausgaben: Die Kurve wird nach rechts verschoben, weil ein größerer Teil des Einkommens nicht besteuert wird. Die gelbe Markierung zeigt am eingestellten Einkommen die Differenz zwischen alter und neuer Steuer. Wenn eine direkte Steuerermäßigung eingestellt wird, wird die neue Steuer zusätzlich nach unten gedrückt.</p>
             <div class="chart-wrap">
               <svg id="curveSvg" viewBox="0 0 780 390" role="img" aria-label="Steuerkurve vor und nach erklärten Ausgaben"></svg>
             </div>
             <div class="legend">
               <span class="legend-item"><span class="swatch blue"></span>vor der Erklärung</span>
               <span class="legend-item"><span class="swatch green"></span>nach erklärten Ausgaben</span>
-              <span class="legend-item"><span class="swatch yellow"></span>nach direkter Steuerermäßigung</span>
+              <span class="legend-item"><span class="swatch yellow"></span>Differenz / Steuerersparnis</span>
             </div>
 
             <div class="chart-intro">
               <div>
                 <h3>Grenzsteuersatz in Prozent</h3>
-                <p>Diese zweite Kurve zeigt, wie stark ein zusätzlich verdienter Euro besteuert wird. Bis zum Grundfreibetrag liegt der Grenzsteuersatz bei 0&nbsp;%. Danach springt er auf den Eingangssteuersatz und steigt mit höherem Einkommen weiter an.</p>
+                <p>Diese zweite Kurve zeigt, wie stark ein zusätzlich verdienter Euro besteuert wird. Die petrolfarbene Linie zeigt den normalen Grenzsteuersatz. Die grüne gestrichelte Linie zeigt den Verlauf nach erklärten Ausgaben: Erst kommt der Grundfreibetrag, dann der zusätzlich erklärte Betrag, und erst danach startet die zweite Kurve später.</p>
               </div>
               <span class="chart-badge">in&nbsp;% statt in&nbsp;€</span>
             </div>
@@ -640,8 +643,10 @@
               <svg id="rateSvg" viewBox="0 0 780 330" role="img" aria-label="Grenzsteuersatz in Prozent"></svg>
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="swatch petrol"></span>Grenzsteuersatz</span>
+              <span class="legend-item"><span class="swatch petrol"></span>Grenzsteuersatz ohne Erklärung</span>
+              <span class="legend-item"><span class="swatch green"></span>Grenzsteuersatz mit Erklärung</span>
               <span class="legend-item"><span class="swatch gray"></span>Grundfreibetrag</span>
+              <span class="legend-item"><span class="swatch yellow"></span>erklärte Ausgaben</span>
             </div>
             <div class="rate-note"><strong>Achtung:</strong> Der Grenzsteuersatz ist nicht die gesamte Steuerbelastung. Er zeigt nur, wie stark der nächste zusätzlich verdiente Euro besteuert wird.</div>
           </div>
@@ -794,6 +799,17 @@
       const delta = 100;
       const taxNow = taxWithAllowance(income, allowance);
       const taxLater = taxWithAllowance(income + delta, allowance);
+      return clamp(((taxLater - taxNow) / delta) * 100, 0, 45);
+    }
+
+    function marginalTaxRateAfterDeclaration(income){
+      // Für die zweite Grenzsteuersatzkurve wird auf der x-Achse weiterhin der Lohn gezeigt.
+      // Die erklärten Ausgaben werden vorher abgezogen. Dadurch startet die Kurve später.
+      const adjustedIncome = Math.max(0, income - state.deductions);
+      if(adjustedIncome <= state.allowance) return 0;
+      const delta = 100;
+      const taxNow = taxWithAllowance(adjustedIncome, state.allowance);
+      const taxLater = taxWithAllowance(adjustedIncome + delta, state.allowance);
       return clamp(((taxLater - taxNow) / delta) * 100, 0, 45);
     }
 
@@ -971,6 +987,21 @@
       svg.appendChild(makeSvg('circle',{cx:incomeX,cy:beforeY,r:5,fill:COLORS.blue,stroke:'#fff','stroke-width':'2'}));
       svg.appendChild(makeSvg('circle',{cx:incomeX,cy:afterY,r:5,fill:COLORS.green,stroke:'#fff','stroke-width':'2'}));
 
+      const diff = Math.max(0, taxBefore() - taxAfter());
+      if(diff > 1 && Math.abs(beforeY - afterY) > 10){
+        const markerX = incomeX > w - right - 125 ? incomeX - 24 : incomeX + 24;
+        const yTop = Math.min(beforeY, afterY);
+        const yBottom = Math.max(beforeY, afterY);
+        svg.appendChild(makeSvg('line',{x1:markerX,y1:yTop,x2:markerX,y2:yBottom,stroke:COLORS.yellowDark,'stroke-width':'3','stroke-linecap':'round'}));
+        svg.appendChild(makeSvg('polygon',{points:`${markerX},${yTop-7} ${markerX-6},${yTop+5} ${markerX+6},${yTop+5}`,fill:COLORS.yellowDark}));
+        svg.appendChild(makeSvg('polygon',{points:`${markerX},${yBottom+7} ${markerX-6},${yBottom-5} ${markerX+6},${yBottom-5}`,fill:COLORS.yellowDark}));
+        const labelAnchor = markerX < incomeX ? 'end' : 'start';
+        const labelX = markerX < incomeX ? markerX - 10 : markerX + 10;
+        const labelY = clamp((yTop + yBottom) / 2, top + 24, top + plotH - 8);
+        svg.appendChild(makeSvg('text',{x:labelX,y:labelY-6,'text-anchor':labelAnchor,class:'labelText',fill:COLORS.yellowDark},'Differenz'));
+        svg.appendChild(makeSvg('text',{x:labelX,y:labelY+12,'text-anchor':labelAnchor,class:'smallText',fill:COLORS.yellowDark},money(diff)));
+      }
+
       svg.appendChild(makeSvg('text',{x:left+5,y:top-5,class:'smallText'},'geschätzte Steuer'));
       svg.appendChild(makeSvg('text',{x:w-right,y:h-12,'text-anchor':'end',class:'smallText'},'zu versteuerndes Einkommen'));
     }
@@ -982,7 +1013,7 @@
       const left=112, right=28, top=24, bottom=52;
       const plotW=w-left-right;
       const plotH=h-top-bottom;
-      const maxIncome = Math.max(90000, Math.ceil((state.salary+20000)/10000)*10000);
+      const maxIncome = Math.max(90000, Math.ceil((state.salary+state.deductions+20000)/10000)*10000);
       const maxRate = 45;
       const xScale = x => left + (x/maxIncome)*plotW;
       const yScale = y => top + plotH - (y/maxRate)*plotH;
@@ -1003,33 +1034,81 @@
       svg.appendChild(makeSvg('line',{x1:left,y1:top+plotH,x2:w-right,y2:top+plotH,class:'axisLine'}));
       svg.appendChild(makeSvg('line',{x1:left,y1:top,x2:left,y2:top+plotH,class:'axisLine'}));
 
-      const allowanceX = xScale(clamp(state.allowance,0,maxIncome));
+      const allowanceEnd = clamp(state.allowance,0,maxIncome);
+      const declarationStart = clamp(state.allowance + state.deductions,0,maxIncome);
+      const allowanceX = xScale(allowanceEnd);
+      const declarationX = xScale(declarationStart);
+      const baselineY = yScale(0);
+
+      if(allowanceEnd > 0){
+        svg.appendChild(makeSvg('line',{x1:xScale(0),y1:baselineY,x2:allowanceX,y2:baselineY,class:'baselineAllowance'}));
+      }
+      if(state.deductions > 0 && declarationStart > allowanceEnd){
+        svg.appendChild(makeSvg('line',{x1:allowanceX,y1:baselineY,x2:declarationX,y2:baselineY,class:'baselineDeduction'}));
+      }
+
       svg.appendChild(makeSvg('line',{x1:allowanceX,y1:top,x2:allowanceX,y2:top+plotH,class:'thresholdLine'}));
       svg.appendChild(makeSvg('text',{x:allowanceX+8,y:top+18,class:'smallText',fill:COLORS.petrolDark},'Grundfreibetrag'));
 
-      const points = [];
-      points.push([xScale(0), yScale(0)]);
-      points.push([xScale(Math.min(state.allowance,maxIncome)), yScale(0)]);
-      if(state.allowance < maxIncome){
-        points.push([xScale(state.allowance), yScale(marginalTaxRate(state.allowance+1))]);
+      if(state.deductions > 0 && declarationStart < maxIncome){
+        svg.appendChild(makeSvg('line',{x1:declarationX,y1:top,x2:declarationX,y2:top+plotH,stroke:COLORS.yellowDark,'stroke-width':'2','stroke-dasharray':'5 6'}));
+        const labelX = declarationX > w-right-165 ? declarationX-8 : declarationX+8;
+        const anchor = declarationX > w-right-165 ? 'end' : 'start';
+        svg.appendChild(makeSvg('text',{x:labelX,y:top+40,'text-anchor':anchor,class:'smallText',fill:COLORS.yellowDark},'Grundfreibetrag + erklärte Ausgaben'));
       }
-      const steps=120;
+
+      const pointsBefore = [];
+      pointsBefore.push([xScale(0), yScale(0)]);
+      pointsBefore.push([xScale(Math.min(state.allowance,maxIncome)), yScale(0)]);
+      if(state.allowance < maxIncome){
+        pointsBefore.push([xScale(state.allowance), yScale(marginalTaxRate(state.allowance+1))]);
+      }
+      const pointsAfter = [];
+      pointsAfter.push([xScale(0), yScale(0)]);
+      pointsAfter.push([xScale(Math.min(declarationStart,maxIncome)), yScale(0)]);
+      if(declarationStart < maxIncome){
+        pointsAfter.push([xScale(declarationStart), yScale(marginalTaxRateAfterDeclaration(declarationStart+1))]);
+      }
+
+      const steps=140;
       for(let i=0;i<=steps;i++){
         const income = maxIncome*i/steps;
-        if(income <= state.allowance) continue;
-        points.push([xScale(income), yScale(marginalTaxRate(income))]);
+        if(income > state.allowance){
+          pointsBefore.push([xScale(income), yScale(marginalTaxRate(income))]);
+        }
+        if(income > declarationStart){
+          pointsAfter.push([xScale(income), yScale(marginalTaxRateAfterDeclaration(income))]);
+        }
       }
-      svg.appendChild(makeSvg('path',{d:buildPath(points),class:'curveRate'}));
 
-      const currentRate = marginalTaxRate(state.salary);
+      svg.appendChild(makeSvg('path',{d:buildPath(pointsBefore),class:'curveRate'}));
+      if(state.deductions > 0){
+        svg.appendChild(makeSvg('path',{d:buildPath(pointsAfter),class:'curveRateAfter'}));
+      }
+
+      const currentRateBefore = marginalTaxRate(state.salary);
+      const currentRateAfter = marginalTaxRateAfterDeclaration(state.salary);
       const incomeX = xScale(state.salary);
-      const rateY = yScale(currentRate);
+      const rateBeforeY = yScale(currentRateBefore);
+      const rateAfterY = yScale(currentRateAfter);
       svg.appendChild(makeSvg('line',{x1:incomeX,y1:top,x2:incomeX,y2:top+plotH,stroke:'#b6b6b6','stroke-width':'1','stroke-dasharray':'4 5'}));
-      svg.appendChild(makeSvg('circle',{cx:incomeX,cy:rateY,r:5,fill:COLORS.petrol,stroke:'#fff','stroke-width':'2'}));
-      svg.appendChild(makeSvg('text',{x:incomeX+10,y:rateY-8,class:'labelText',fill:COLORS.petrolDark},percent(currentRate)));
+      svg.appendChild(makeSvg('circle',{cx:incomeX,cy:rateBeforeY,r:5,fill:COLORS.petrol,stroke:'#fff','stroke-width':'2'}));
+      svg.appendChild(makeSvg('text',{x:incomeX+10,y:rateBeforeY-8,class:'labelText',fill:COLORS.petrolDark},percent(currentRateBefore)));
+      if(state.deductions > 0){
+        svg.appendChild(makeSvg('circle',{cx:incomeX,cy:rateAfterY,r:5,fill:COLORS.green,stroke:'#fff','stroke-width':'2'}));
+        const afterLabelY = Math.abs(rateBeforeY-rateAfterY) < 24 ? rateAfterY + 24 : rateAfterY - 8;
+        svg.appendChild(makeSvg('text',{x:incomeX+10,y:afterLabelY,class:'labelText',fill:COLORS.greenDark},percent(currentRateAfter)));
+      }
+
+      if(state.deductions > 0 && declarationStart > state.allowance){
+        const midAllowance = xScale(state.allowance/2);
+        const midDeduction = xScale(state.allowance + state.deductions/2);
+        svg.appendChild(makeSvg('text',{x:midAllowance,y:baselineY-9,'text-anchor':'middle',class:'smallText',fill:COLORS.greenDark},'0 % bis Grundfreibetrag'));
+        svg.appendChild(makeSvg('text',{x:midDeduction,y:baselineY-9,'text-anchor':'middle',class:'smallText',fill:COLORS.yellowDark},'zusätzlich erklärt'));
+      }
 
       svg.appendChild(makeSvg('text',{x:left+5,y:top-5,class:'smallText'},'Grenzsteuersatz'));
-      svg.appendChild(makeSvg('text',{x:w-right,y:h-12,'text-anchor':'end',class:'smallText'},'zu versteuerndes Einkommen'));
+      svg.appendChild(makeSvg('text',{x:w-right,y:h-12,'text-anchor':'end',class:'smallText'},'Jahreseinkommen vor Abzug'));
     }
 
     function drawBarDiagram(){
