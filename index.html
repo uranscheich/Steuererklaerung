@@ -972,6 +972,36 @@
         return d;
       }
 
+      function addLabelBox(x, y, lines, width){
+        const lineHeight = 22;
+        const padX = 12;
+        const padTop = 10;
+        const boxW = width || 220;
+        const boxH = padTop * 2 + (lines.length - 1) * lineHeight + 16;
+        const boxX = clamp(x, left + 6, w - right - boxW - 6);
+        const boxY = clamp(y, top + 6, top + plotH - boxH - 6);
+        svg.appendChild(makeSvg('rect',{
+          x:boxX,
+          y:boxY,
+          width:boxW,
+          height:boxH,
+          rx:8,
+          fill:'#ffffff',
+          opacity:'0.94',
+          stroke:'#e3e3e3',
+          'stroke-width':'1'
+        }));
+        lines.forEach((line, idx)=>{
+          const lineY = boxY + padTop + 4 + idx * lineHeight;
+          svg.appendChild(makeSvg('text',{
+            x:boxX + padX,
+            y:lineY,
+            class: line.cls || 'labelText',
+            fill: line.fill || '#333333'
+          }, line.text));
+        });
+      }
+
       svg.appendChild(makeSvg('path',{d:pathFor(x=>taxWithAllowance(x,state.allowance)),class:'curveBefore'}));
       svg.appendChild(makeSvg('path',{d:pathFor(x=>taxWithAllowance(Math.max(0,x-state.deductions),state.allowance)),class:'curveAfter'}));
       if(state.taxCredit>0){
@@ -982,28 +1012,24 @@
       const afterDeduct = taxAfterNoCredit();
       const after = taxAfter();
       const xb=xScale(state.salary), yb=yScale(before), yd=yScale(afterDeduct), ya=yScale(after);
-      const diff = Math.max(0, before - after);
-      const diffLineX = xb > w - right - 170 ? xb - 24 : xb + 24;
-      if(diff > 1 && Math.abs(yb - ya) > 10){
-        const yTop = Math.min(yb, ya);
-        const yBottom = Math.max(yb, ya);
-        svg.appendChild(makeSvg('line',{x1:diffLineX,y1:yTop,x2:diffLineX,y2:yBottom,stroke:COLORS.yellow,'stroke-width':'4','stroke-linecap':'round'}));
-        const labelAnchor = diffLineX < xb ? 'end' : 'start';
-        const labelXDiff = diffLineX < xb ? diffLineX - 10 : diffLineX + 10;
-        const labelYDiff = clamp((yTop + yBottom) / 2, top + 24, top + plotH - 8);
-        svg.appendChild(makeSvg('text',{x:labelXDiff,y:labelYDiff-6,'text-anchor':labelAnchor,class:'labelText',fill:COLORS.yellowDark},'Differenz'));
-        svg.appendChild(makeSvg('text',{x:labelXDiff,y:labelYDiff+12,'text-anchor':labelAnchor,class:'smallText',fill:COLORS.yellowDark},money(diff)));
-      } else {
-        svg.appendChild(makeSvg('line',{x1:xb,y1:yb,x2:xb,y2:ya,stroke:'#999','stroke-width':'1.5','stroke-dasharray':'4 5'}));
-      }
+      const diff = Math.max(0, before - afterDeduct);
+
+      svg.appendChild(makeSvg('line',{x1:xb,y1:top,x2:xb,y2:top+plotH,stroke:'#b6b6b6','stroke-width':'1','stroke-dasharray':'4 5'}));
       svg.appendChild(makeSvg('circle',{cx:xb,cy:yb,r:6,fill:COLORS.blue,stroke:'#fff','stroke-width':2}));
       svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:COLORS.green,stroke:'#fff','stroke-width':2}));
       if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:COLORS.yellow,stroke:'#fff','stroke-width':2}));
 
-      const labelX = Math.min(xb+10, w-225);
-      svg.appendChild(makeSvg('text',{x:labelX,y:Math.max(18,yb-10),class:'labelText'}, 'ohne Erklärung: '+money(before)));
-      svg.appendChild(makeSvg('text',{x:labelX,y:Math.min(top+plotH-18,yd+18),class:'labelText'}, 'mit Ausgaben: '+money(afterDeduct)));
-      if(state.taxCredit>0) svg.appendChild(makeSvg('text',{x:labelX,y:Math.min(top+plotH-4,ya+34),class:'labelText'}, 'nach Ermäßigung: '+money(after)));
+      const labelLines = [
+        {text:'ohne Erklärung: ' + money(before), fill:'#333333', cls:'labelText'},
+        {text:'Differenz: ' + money(diff), fill:COLORS.yellowDark, cls:'labelText'},
+        {text:'Mit Steuererklärung: ' + money(afterDeduct), fill:COLORS.greenDark, cls:'labelText'}
+      ];
+      if(state.taxCredit>0){
+        labelLines.push({text:'nach Ermäßigung: ' + money(after), fill:COLORS.yellowDark, cls:'smallText'});
+      }
+      const labelBoxX = xb < left + plotW * 0.55 ? xb + 28 : xb - 250;
+      const labelBoxY = clamp((yb + yd) / 2 - 42, top + 28, top + plotH - 110);
+      addLabelBox(labelBoxX, labelBoxY, labelLines, 228);
 
       const threshold1 = xScale(Math.min(maxIncome, state.allowance));
       const threshold2 = xScale(Math.min(maxIncome, state.allowance + state.deductions));
