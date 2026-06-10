@@ -13,6 +13,8 @@
       --yellow-soft:#fff3c6;
       --green:#70ad47;
       --green-dark:#4f8d31;
+      --petrol:#4f9a8b;
+      --petrol-dark:#2f6f64;
       --red:#c0504d;
       --text:#2b2b2b;
       --muted:#747474;
@@ -64,19 +66,6 @@
     .top-meta div:nth-child(3){text-align:right}
     .rule{height:1px;background:#8f8f8f;margin:0 -30px 12px}
 
-    .name-row{
-      display:grid;
-      grid-template-columns:1fr 1fr 1fr;
-      gap:28px;
-      font-size:17px;
-      margin:9px 0 45px;
-    }
-    .line{
-      display:inline-block;
-      min-width:150px;
-      border-bottom:1px solid #333;
-      transform:translateY(-3px);
-    }
 
     h1{
       font-size:25px;
@@ -341,6 +330,7 @@
     .swatch.blue{background:var(--blue)}
     .swatch.green{background:var(--green)}
     .swatch.yellow{background:var(--yellow)}
+    .swatch.petrol{background:var(--petrol)}
     .swatch.gray{background:#7f7f7f}
     .swatch.white{background:#fff;border:1px solid #9e9e9e}
 
@@ -352,6 +342,36 @@
       background:#fff;
       padding:12px;
       overflow:hidden;
+    }
+    .chart-wrap + .chart-intro{margin-top:18px}
+    .chart-intro{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      margin:18px 0 8px;
+      padding-top:12px;
+      border-top:1px solid #e6e6e6;
+    }
+    .chart-intro h3{margin:0 0 4px;font-size:16px}
+    .chart-intro p{margin:0;color:var(--muted);font-size:14px;max-width:680px}
+    .chart-badge{
+      flex:0 0 auto;
+      border:1px solid #c9ddd9;
+      background:#eef8f5;
+      color:var(--petrol-dark);
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      padding:5px 10px;
+    }
+    .rate-note{
+      margin-top:10px;
+      color:#555;
+      font-size:14px;
+      background:#f5faf8;
+      border-left:5px solid var(--petrol);
+      padding:9px 11px;
     }
     .diagram-toolbar{
       display:flex;
@@ -365,9 +385,11 @@
     .axis text,.tickText{font-size:12px;fill:#666}
     .axisLine{stroke:#777;stroke-width:1}
     .gridLine{stroke:#e4e4e4;stroke-width:1}
-    .curveBefore{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round}
-    .curveAfter{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-dasharray:8 7}
-    .curveCredit{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 6}
+    .curveBefore{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .curveAfter{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 7}
+    .curveCredit{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6}
+    .curveRate{fill:none;stroke:var(--petrol);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .thresholdLine{stroke:#8aa9a3;stroke-width:2;stroke-dasharray:5 6}
     .labelText{font-size:13px;fill:#333;font-weight:700}
     .smallText{font-size:12px;fill:#666}
     .diagramText{font-size:13px;fill:#333}
@@ -398,7 +420,6 @@
       width:10px;
       background:#999;
     }
-    /* VT3: gedeckte, aber eindeutig aus der Arbeitsblatt-Farbsprache abgeleitete Seitenstreifen */
     .explain-card.orange{border-color:#ead2b8;background:linear-gradient(90deg,#fff8ef 0%,#fff 34%)}
     .explain-card.yellow{border-color:#eadfbc;background:linear-gradient(90deg,#fff9df 0%,#fff 34%)}
     .explain-card.green{border-color:#cadcbb;background:linear-gradient(90deg,#f3faed 0%,#fff 34%)}
@@ -432,7 +453,6 @@
       .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
     @media(max-width:760px){
-      .name-row{grid-template-columns:1fr;gap:8px}
       .top-meta{grid-template-columns:1fr;gap:2px;text-align:center}
       .top-meta div:nth-child(3){text-align:center}
       .section-row{grid-template-columns:1fr}
@@ -440,6 +460,7 @@
       .worksheet{padding:24px 16px 28px}
       .rule{margin-left:-16px;margin-right:-16px}
       .box-body{padding:14px}
+      .chart-intro{flex-direction:column}
     }
     @media(max-width:560px){
       .control-row{grid-template-columns:1fr}
@@ -467,12 +488,6 @@
         <div>Einkommen und Steuern</div>
       </div>
       <div class="rule"></div>
-      <div class="name-row">
-        <div>Name: <span class="line"></span></div>
-        <div>Klasse: <span class="line" style="min-width:90px"></span></div>
-        <div>Datum: <span class="line" style="min-width:130px"></span></div>
-      </div>
-
       <h1>01. Die Lohnsteuer – was sich durch Freibeträge und eine Steuererklärung verändert</h1>
 
       <section class="section-row">
@@ -613,6 +628,22 @@
               <span class="legend-item"><span class="swatch green"></span>nach erklärten Ausgaben</span>
               <span class="legend-item"><span class="swatch yellow"></span>nach direkter Steuerermäßigung</span>
             </div>
+
+            <div class="chart-intro">
+              <div>
+                <h3>Grenzsteuersatz in Prozent</h3>
+                <p>Diese zweite Kurve zeigt, wie stark ein zusätzlich verdienter Euro besteuert wird. Bis zum Grundfreibetrag liegt der Grenzsteuersatz bei 0&nbsp;%. Danach springt er auf den Eingangssteuersatz und steigt mit höherem Einkommen weiter an.</p>
+              </div>
+              <span class="chart-badge">in&nbsp;% statt in&nbsp;€</span>
+            </div>
+            <div class="chart-wrap">
+              <svg id="rateSvg" viewBox="0 0 780 330" role="img" aria-label="Grenzsteuersatz in Prozent"></svg>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch petrol"></span>Grenzsteuersatz</span>
+              <span class="legend-item"><span class="swatch gray"></span>Grundfreibetrag</span>
+            </div>
+            <div class="rate-note"><strong>Achtung:</strong> Der Grenzsteuersatz ist nicht die gesamte Steuerbelastung. Er zeigt nur, wie stark der nächste zusätzlich verdiente Euro besteuert wird.</div>
           </div>
         </div>
       </section>
@@ -684,6 +715,7 @@
   <script>
     const euroFormatter = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
     const numFormatter = new Intl.NumberFormat('de-DE', { maximumFractionDigits:0 });
+    const percentFormatter = new Intl.NumberFormat('de-DE', { maximumFractionDigits:1 });
 
     const COLORS = {
       blue:'#5b9bd5',
@@ -691,6 +723,8 @@
       yellowDark:'#b88700',
       green:'#70ad47',
       greenDark:'#4f8d31',
+      petrol:'#4f9a8b',
+      petrolDark:'#2f6f64',
       red:'#c0504d',
       text:'#2b2b2b',
       muted:'#666666',
@@ -713,6 +747,7 @@
 
     function money(v){ return euroFormatter.format(Math.round(v)); }
     function compact(v){ return numFormatter.format(Math.round(v)); }
+    function percent(v){ return percentFormatter.format(v).replace(',0','') + ' %'; }
     function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
 
     // Einkommensteuer-Grundtabelle 2026 nach § 32a EStG, hier als vereinfachtes Jahresmodell.
@@ -751,6 +786,15 @@
 
     function taxAfter(){
       return Math.max(0, taxAfterNoCredit() - state.taxCredit);
+    }
+
+    function marginalTaxRate(income, allowance=state.allowance){
+      // Bewusst nicht als Durchschnittssteuersatz: Es geht um den nächsten zusätzlich verdienten Euro.
+      if(income <= allowance) return 0;
+      const delta = 100;
+      const taxNow = taxWithAllowance(income, allowance);
+      const taxLater = taxWithAllowance(income + delta, allowance);
+      return clamp(((taxLater - taxNow) / delta) * 100, 0, 45);
     }
 
     function syncInputsFromState(){
@@ -868,6 +912,10 @@
       while(svg.firstChild) svg.removeChild(svg.firstChild);
     }
 
+    function buildPath(points){
+      return points.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+    }
+
     function drawCurve(){
       const svg = document.getElementById('curveSvg');
       clearSvg(svg);
@@ -896,63 +944,104 @@
       }
       svg.appendChild(makeSvg('line',{x1:left,y1:top+plotH,x2:w-right,y2:top+plotH,class:'axisLine'}));
       svg.appendChild(makeSvg('line',{x1:left,y1:top,x2:left,y2:top+plotH,class:'axisLine'}));
-      svg.appendChild(makeSvg('text',{x:left+plotW/2,y:h-10,'text-anchor':'middle',class:'smallText'},'Jahreseinkommen'));
-      svg.appendChild(makeSvg('text',{x:26,y:top+plotH/2,transform:`rotate(-90 26 ${top+plotH/2})`,'text-anchor':'middle',class:'smallText'},'geschätzte Steuer'));
 
-      function pathFor(fn){
-        let d='';
-        const steps=130;
-        for(let i=0;i<=steps;i++){
-          const income=maxIncome*i/steps;
-          const y=fn(income);
-          d += (i===0?'M':'L') + xScale(income).toFixed(1) + ' ' + yScale(y).toFixed(1) + ' ';
-        }
-        return d;
+      const pointsBefore=[];
+      const pointsAfter=[];
+      const pointsCredit=[];
+      const steps=120;
+      for(let i=0;i<=steps;i++){
+        const income=maxIncome*i/steps;
+        const before=taxWithAllowance(income, state.allowance);
+        const afterBase=taxWithAllowance(Math.max(0,income-state.deductions), state.allowance);
+        const credit=Math.max(0, afterBase-state.taxCredit);
+        pointsBefore.push([xScale(income), yScale(before)]);
+        pointsAfter.push([xScale(income), yScale(afterBase)]);
+        pointsCredit.push([xScale(income), yScale(credit)]);
       }
-
-      svg.appendChild(makeSvg('path',{d:pathFor(x=>taxWithAllowance(x,state.allowance)),class:'curveBefore'}));
-      svg.appendChild(makeSvg('path',{d:pathFor(x=>taxWithAllowance(Math.max(0,x-state.deductions),state.allowance)),class:'curveAfter'}));
+      svg.appendChild(makeSvg('path',{d:buildPath(pointsBefore),class:'curveBefore'}));
+      svg.appendChild(makeSvg('path',{d:buildPath(pointsAfter),class:'curveAfter'}));
       if(state.taxCredit>0){
-        svg.appendChild(makeSvg('path',{d:pathFor(x=>Math.max(0,taxWithAllowance(Math.max(0,x-state.deductions),state.allowance)-state.taxCredit)),class:'curveCredit'}));
+        svg.appendChild(makeSvg('path',{d:buildPath(pointsCredit),class:'curveCredit'}));
       }
 
-      const before = taxBefore();
-      const afterDeduct = taxAfterNoCredit();
-      const after = taxAfter();
-      const xb=xScale(state.salary), yb=yScale(before), yd=yScale(afterDeduct), ya=yScale(after);
-      svg.appendChild(makeSvg('line',{x1:xb,y1:yb,x2:xb,y2:ya,stroke:'#999','stroke-width':'1.5','stroke-dasharray':'4 5'}));
-      svg.appendChild(makeSvg('circle',{cx:xb,cy:yb,r:6,fill:COLORS.blue,stroke:'#fff','stroke-width':2}));
-      svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:COLORS.green,stroke:'#fff','stroke-width':2}));
-      if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:COLORS.yellow,stroke:'#fff','stroke-width':2}));
+      const incomeX=xScale(state.salary);
+      const beforeY=yScale(taxBefore());
+      const afterY=yScale(taxAfter());
+      svg.appendChild(makeSvg('line',{x1:incomeX,y1:top,x2:incomeX,y2:top+plotH,stroke:'#b6b6b6','stroke-width':'1','stroke-dasharray':'4 5'}));
+      svg.appendChild(makeSvg('circle',{cx:incomeX,cy:beforeY,r:5,fill:COLORS.blue,stroke:'#fff','stroke-width':'2'}));
+      svg.appendChild(makeSvg('circle',{cx:incomeX,cy:afterY,r:5,fill:COLORS.green,stroke:'#fff','stroke-width':'2'}));
 
-      const labelX = Math.min(xb+10, w-225);
-      svg.appendChild(makeSvg('text',{x:labelX,y:Math.max(18,yb-10),class:'labelText'}, 'ohne Erklärung: '+money(before)));
-      svg.appendChild(makeSvg('text',{x:labelX,y:Math.min(top+plotH-18,yd+18),class:'labelText'}, 'mit Ausgaben: '+money(afterDeduct)));
-      if(state.taxCredit>0) svg.appendChild(makeSvg('text',{x:labelX,y:Math.min(top+plotH-4,ya+34),class:'labelText'}, 'nach Ermäßigung: '+money(after)));
+      svg.appendChild(makeSvg('text',{x:left+5,y:top-5,class:'smallText'},'geschätzte Steuer'));
+      svg.appendChild(makeSvg('text',{x:w-right,y:h-12,'text-anchor':'end',class:'smallText'},'zu versteuerndes Einkommen'));
+    }
 
-      const threshold1 = xScale(Math.min(maxIncome, state.allowance));
-      const threshold2 = xScale(Math.min(maxIncome, state.allowance + state.deductions));
-      svg.appendChild(makeSvg('line',{x1:threshold1,y1:top,x2:threshold1,y2:top+plotH,stroke:'#777','stroke-width':'1','stroke-dasharray':'4 4'}));
-      svg.appendChild(makeSvg('line',{x1:threshold2,y1:top,x2:threshold2,y2:top+plotH,stroke:COLORS.green,'stroke-width':'1.5','stroke-dasharray':'4 4'}));
-      svg.appendChild(makeSvg('text',{x:Math.min(threshold1+5,w-120),y:top+14,class:'smallText'},'Grundfreibetrag'));
-      svg.appendChild(makeSvg('text',{x:Math.min(threshold2+5,w-132),y:top+31,class:'smallText'},'Start nach Ausgaben'));
+    function drawMarginalRateCurve(){
+      const svg = document.getElementById('rateSvg');
+      clearSvg(svg);
+      const w=780, h=330;
+      const left=112, right=28, top=24, bottom=52;
+      const plotW=w-left-right;
+      const plotH=h-top-bottom;
+      const maxIncome = Math.max(90000, Math.ceil((state.salary+20000)/10000)*10000);
+      const maxRate = 45;
+      const xScale = x => left + (x/maxIncome)*plotW;
+      const yScale = y => top + plotH - (y/maxRate)*plotH;
 
-      if(state.deductions>0){
-        const arrowY=top+plotH-34;
-        svg.appendChild(makeSvg('line',{x1:threshold1,y1:arrowY,x2:threshold2,y2:arrowY,stroke:COLORS.yellow,'stroke-width':'4','stroke-linecap':'round'}));
-        svg.appendChild(makeSvg('text',{x:(threshold1+threshold2)/2,y:arrowY-8,'text-anchor':'middle',class:'labelText'},'Verschiebung: '+money(state.deductions)));
+      svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:h,fill:'#fff'}));
+
+      [0,10,20,30,40,45].forEach(rate=>{
+        const y=yScale(rate);
+        svg.appendChild(makeSvg('line',{x1:left,y1:y,x2:w-right,y2:y,class:'gridLine'}));
+        svg.appendChild(makeSvg('text',{x:left-14,y:y+4,'text-anchor':'end',class:'tickText'}, rate+' %'));
+      });
+      for(let i=0;i<=6;i++){
+        const xVal=maxIncome*i/6;
+        const x=xScale(xVal);
+        svg.appendChild(makeSvg('line',{x1:x,y1:top,x2:x,y2:top+plotH,class:'gridLine'}));
+        svg.appendChild(makeSvg('text',{x:x,y:top+plotH+24,'text-anchor':'middle',class:'tickText'}, compact(xVal/1000)+'k'));
       }
+      svg.appendChild(makeSvg('line',{x1:left,y1:top+plotH,x2:w-right,y2:top+plotH,class:'axisLine'}));
+      svg.appendChild(makeSvg('line',{x1:left,y1:top,x2:left,y2:top+plotH,class:'axisLine'}));
+
+      const allowanceX = xScale(clamp(state.allowance,0,maxIncome));
+      svg.appendChild(makeSvg('line',{x1:allowanceX,y1:top,x2:allowanceX,y2:top+plotH,class:'thresholdLine'}));
+      svg.appendChild(makeSvg('text',{x:allowanceX+8,y:top+18,class:'smallText',fill:COLORS.petrolDark},'Grundfreibetrag'));
+
+      const points = [];
+      points.push([xScale(0), yScale(0)]);
+      points.push([xScale(Math.min(state.allowance,maxIncome)), yScale(0)]);
+      if(state.allowance < maxIncome){
+        points.push([xScale(state.allowance), yScale(marginalTaxRate(state.allowance+1))]);
+      }
+      const steps=120;
+      for(let i=0;i<=steps;i++){
+        const income = maxIncome*i/steps;
+        if(income <= state.allowance) continue;
+        points.push([xScale(income), yScale(marginalTaxRate(income))]);
+      }
+      svg.appendChild(makeSvg('path',{d:buildPath(points),class:'curveRate'}));
+
+      const currentRate = marginalTaxRate(state.salary);
+      const incomeX = xScale(state.salary);
+      const rateY = yScale(currentRate);
+      svg.appendChild(makeSvg('line',{x1:incomeX,y1:top,x2:incomeX,y2:top+plotH,stroke:'#b6b6b6','stroke-width':'1','stroke-dasharray':'4 5'}));
+      svg.appendChild(makeSvg('circle',{cx:incomeX,cy:rateY,r:5,fill:COLORS.petrol,stroke:'#fff','stroke-width':'2'}));
+      svg.appendChild(makeSvg('text',{x:incomeX+10,y:rateY-8,class:'labelText',fill:COLORS.petrolDark},percent(currentRate)));
+
+      svg.appendChild(makeSvg('text',{x:left+5,y:top-5,class:'smallText'},'Grenzsteuersatz'));
+      svg.appendChild(makeSvg('text',{x:w-right,y:h-12,'text-anchor':'end',class:'smallText'},'zu versteuerndes Einkommen'));
     }
 
     function drawBarDiagram(){
       const svg = document.getElementById('barSvg');
       clearSvg(svg);
       const w=780, h=520;
-      const top=34, base=380, maxH=324;
+      const top=44, base=372, maxH=300;
       const maxVal = Math.max(state.salary, state.allowance + state.deductions, 42000);
       const scale = v => maxH * (v/maxVal);
       const bw=86;
-      const leftX=160, rightX=455;
+      const leftX=145, rightX=430;
+      const labelOffset=84;
       const salaryH = Math.min(scale(state.salary), maxH);
       const gfH = Math.min(scale(state.allowance), salaryH);
       const availableAfterGF = Math.max(0, salaryH - gfH);
@@ -961,14 +1050,13 @@
       svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:h,fill:'#fff'}));
 
       function doubleArrow(x,y1,y2,color){
-        const yTop = Math.min(y1, y2);
-        const yBottom = Math.max(y1, y2);
-        if((yBottom - yTop) < 20) return;
-        const tip = 5;
-        const inset = 7;
-        svg.appendChild(makeSvg('line',{x1:x,y1:yTop+inset,x2:x,y2:yBottom-inset,stroke:color,'stroke-width':'2'}));
-        svg.appendChild(makeSvg('polygon',{points:`${x},${yTop} ${x-tip},${yTop+10} ${x+tip},${yTop+10}`,fill:color}));
-        svg.appendChild(makeSvg('polygon',{points:`${x},${yBottom} ${x-tip},${yBottom-10} ${x+tip},${yBottom-10}`,fill:color}));
+        if(Math.abs(y2-y1) < 14) return;
+        const topY=Math.min(y1,y2)+8;
+        const bottomY=Math.max(y1,y2)-8;
+        if(bottomY-topY < 8) return;
+        svg.appendChild(makeSvg('line',{x1:x,y1:topY,x2:x,y2:bottomY,stroke:color,'stroke-width':'2'}));
+        svg.appendChild(makeSvg('polygon',{points:`${x},${topY-7} ${x-5},${topY+3} ${x+5},${topY+3}`,fill:color}));
+        svg.appendChild(makeSvg('polygon',{points:`${x},${bottomY+7} ${x-5},${bottomY-3} ${x+5},${bottomY-3}`,fill:color}));
       }
 
       function drawBar(x, withDeduction){
@@ -982,11 +1070,11 @@
       drawBar(leftX,false);
       drawBar(rightX,true);
 
-      doubleArrow(leftX+bw+20, base-salaryH, base-gfH, COLORS.line);
-      doubleArrow(leftX+bw+40, base-gfH, base, COLORS.green);
-      doubleArrow(rightX+bw+18, base-salaryH, base-gfH-dedH, COLORS.line);
-      doubleArrow(rightX+bw+38, base-gfH-dedH, base-gfH, COLORS.yellow);
-      doubleArrow(rightX+bw+58, base-gfH, base, COLORS.green);
+      doubleArrow(leftX+bw+24, base-salaryH, base-gfH, COLORS.line);
+      doubleArrow(leftX+bw+24, base-gfH, base, COLORS.green);
+      doubleArrow(rightX+bw+24, base-salaryH, base-gfH-dedH, COLORS.line);
+      doubleArrow(rightX+bw+24, base-gfH-dedH, base-gfH, COLORS.yellowDark);
+      doubleArrow(rightX+bw+24, base-gfH, base, COLORS.green);
 
       const taxableBefore = Math.max(0,state.salary-state.allowance);
       const taxableAfter = Math.max(0,state.salary-state.allowance-state.deductions);
@@ -994,19 +1082,22 @@
       const after = taxAfter();
       const balance = state.paidTax-after;
 
-      svg.appendChild(makeSvg('text',{x:leftX+bw+72,y:base-salaryH+88,class:'diagramText'},'steuerpflichtiger Anteil'));
-      svg.appendChild(makeSvg('text',{x:leftX+bw+72,y:base-salaryH+112,class:'diagramBold'},'ca. '+money(taxableBefore)));
-      svg.appendChild(makeSvg('text',{x:leftX+bw+72,y:base-gfH+42,class:'diagramText',fill:COLORS.green},'Grundfreibetrag'));
-      svg.appendChild(makeSvg('text',{x:leftX+bw+72,y:base-gfH+65,class:'diagramBold',fill:COLORS.green},'ca. '+money(state.allowance)));
+      svg.appendChild(makeSvg('text',{x:24,y:26,class:'diagramBold'},'Die Einkommensteuererklärung'));
+      svg.appendChild(makeSvg('text',{x:24,y:48,class:'diagramText'},'Links: Lohnsteuer ohne Erklärung. Rechts: Lohnsteuer mit erklärten Ausgaben.'));
 
-      svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:base-salaryH+88,class:'diagramText'},'steuerpflichtiger Anteil'));
-      svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:base-salaryH+112,class:'diagramBold'},'ca. '+money(taxableAfter)));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+labelOffset,y:base-salaryH+34,class:'diagramText'},'steuerpflichtiger Anteil'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+labelOffset,y:base-salaryH+58,class:'diagramBold'},'ca. '+money(taxableBefore)));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+labelOffset,y:base-gfH+42,class:'diagramText',fill:COLORS.green},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+labelOffset,y:base-gfH+65,class:'diagramBold',fill:COLORS.green},'ca. '+money(state.allowance)));
+
+      svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:base-salaryH+88,class:'diagramText'},'steuerpflichtiger Anteil'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:base-salaryH+112,class:'diagramBold'},'ca. '+money(taxableAfter)));
       if(state.deductions>0){
-        svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:Math.max(base-gfH-dedH+18, top+14),class:'diagramText',fill:COLORS.yellowDark},'erklärte Ausgaben'));
-        svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:Math.max(base-gfH-dedH+40, top+36),class:'diagramBold',fill:COLORS.yellowDark},'ca. '+money(state.deductions)));
+        svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:Math.max(base-gfH-dedH+18, top+14),class:'diagramText',fill:COLORS.yellowDark},'erklärte Ausgaben'));
+        svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:Math.max(base-gfH-dedH+40, top+36),class:'diagramBold',fill:COLORS.yellowDark},'ca. '+money(state.deductions)));
       }
-      svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:base-gfH+42,class:'diagramText',fill:COLORS.green},'Grundfreibetrag'));
-      svg.appendChild(makeSvg('text',{x:rightX+bw+90,y:base-gfH+65,class:'diagramBold',fill:COLORS.green},'ca. '+money(state.allowance)));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:base-gfH+42,class:'diagramText',fill:COLORS.green},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+labelOffset,y:base-gfH+65,class:'diagramBold',fill:COLORS.green},'ca. '+money(state.allowance)));
 
       svg.appendChild(makeSvg('text',{x:leftX+bw/2,y:base+42,'text-anchor':'middle',class:'diagramBold'},'ohne Erklärung'));
       svg.appendChild(makeSvg('text',{x:leftX+bw/2,y:base+66,'text-anchor':'middle',class:'diagramText'},'Steuer: '+money(before)));
@@ -1025,6 +1116,7 @@
     function updateAll(){
       updateCards();
       drawCurve();
+      drawMarginalRateCurve();
       drawBarDiagram();
     }
 
