@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lohnsteuer verstehen – interaktives Modell</title>
+  <style>
+    :root{
+      --blue:#5b9bd5;
+      --blue-dark:#2f6fa3;
+      --yellow:#ffc000;
+      --yellow-soft:#fff2bf;
+      --green:#70ad47;
+      --green-dark:#4f8d31;
+      --text:#2b2b2b;
+      --muted:#737373;
+      --line:#b7b7b7;
+      --page:#ffffff;
+      --bg:#f3f5f7;
+      --soft:#f7f9fb;
+      --danger:#c0504d;
+      --shadow: 0 12px 30px rgba(0,0,0,.08);
+      --radius: 14px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: Calibri, Candara, "Segoe UI", Arial, sans-serif;
+      font-size:16px;
+      line-height:1.5;
+    }
+
+    .app{
+      max-width:1120px;
+      margin:28px auto;
+      padding:0 18px 56px;
+    }
+
+    .worksheet{
+      position:relative;
+      background:var(--page);
+      border:1px solid #d5d5d5;
+      box-shadow:var(--shadow);
+      padding:20px 30px 34px;
+      overflow:hidden;
+    }
+
+    .top-meta{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      align-items:center;
+      color:#a4a4a4;
+      font-size:13px;
+      letter-spacing:.2px;
+      margin-bottom:2px;
+    }
+    .top-meta div:nth-child(2){text-align:center}
+    .top-meta div:nth-child(3){text-align:right}
+    .rule{height:1px;background:#8f8f8f;margin:0 -30px 8px}
+
+    .name-row{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:28px;
+      font-size:17px;
+      margin:6px 0 30px;
+    }
+    .line{
+      display:inline-block;
+      min-width:150px;
+      border-bottom:1px solid #333;
+      transform:translateY(-3px);
+    }
+
+    h1{
+      font-size:25px;
+      line-height:1.2;
+      margin:0 0 22px;
+      font-weight:700;
+    }
+    h2{
+      font-size:18px;
+      margin:0 0 10px;
+    }
+    h3{
+      font-size:16px;
+      margin:0 0 8px;
+    }
+    p{margin:0 0 12px}
+    b,strong{font-weight:700}
+
+    .section-row{
+      position:relative;
+      display:grid;
+      grid-template-columns:76px 1fr;
+      gap:12px;
+      margin:22px 0;
+      align-items:start;
+    }
+
+    .badge{
+      position:sticky;
+      top:12px;
+      width:58px;
+      height:58px;
+      background:var(--yellow);
+      color:#fff;
+      font-weight:700;
+      font-size:21px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 2px 0 rgba(0,0,0,.12);
+    }
+
+    .box{
+      border:1px solid #9e9e9e;
+      background:#fff;
+    }
+    .box-title{
+      background:var(--blue);
+      color:#fff;
+      font-weight:700;
+      padding:9px 12px;
+      font-size:17px;
+    }
+    .box-body{padding:18px 22px 20px}
+
+    .intro-grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:22px;
+      align-items:start;
+    }
+
+    .plain-card{
+      background:var(--soft);
+      border:1px solid #d8d8d8;
+      border-radius:12px;
+      padding:14px 15px;
+    }
+
+    .formula{
+      background:#fff;
+      border-left:6px solid var(--yellow);
+      padding:11px 12px;
+      font-size:15px;
+      margin-top:10px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:8px 0 0;
+    }
+    button{
+      border:0;
+      border-radius:999px;
+      padding:9px 13px;
+      background:var(--blue);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+      font-family:inherit;
+      font-size:14px;
+      box-shadow:0 2px 0 rgba(0,0,0,.12);
+    }
+    button.secondary{background:#6f6f6f}
+    button.yellow{background:var(--yellow);color:#fff}
+    button.green{background:var(--green)}
+    button:hover{filter:brightness(.96)}
+
+    .control-grid{
+      display:grid;
+      grid-template-columns:380px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    .controls{
+      border:1px solid #d8d8d8;
+      border-radius:13px;
+      padding:14px;
+      background:#fbfbfb;
+    }
+
+    .control-row{
+      display:grid;
+      grid-template-columns:1fr 92px;
+      gap:10px;
+      align-items:center;
+      padding:11px 0;
+      border-bottom:1px solid #e8e8e8;
+    }
+    .control-row:last-child{border-bottom:0}
+    .control-label{
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+    }
+    .control-label label{
+      font-weight:700;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.25;
+    }
+    input[type="range"]{
+      width:100%;
+      accent-color:var(--blue);
+    }
+    input[type="number"], input[type="text"]{
+      width:100%;
+      border:1px solid #cfcfcf;
+      border-radius:8px;
+      padding:8px 9px;
+      font:inherit;
+      background:#fff;
+    }
+    .checkbox-row{
+      display:flex;
+      gap:9px;
+      align-items:flex-start;
+      padding:10px 0 0;
+      font-size:14px;
+      color:#4a4a4a;
+    }
+    .checkbox-row input{margin-top:4px;accent-color:var(--blue)}
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin:16px 0 0;
+    }
+    .result-card{
+      border:1px solid #d3d3d3;
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+      min-height:88px;
+    }
+    .result-card .kicker{
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      font-weight:700;
+      margin-bottom:5px;
+    }
+    .result-card .value{
+      font-size:24px;
+      line-height:1.1;
+      font-weight:700;
+    }
+    .result-card .note{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:5px;
+      line-height:1.25;
+    }
+    .positive .value{color:var(--green-dark)}
+    .warning .value{color:var(--danger)}
+
+    .legend{
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:center;
+      color:#5a5a5a;
+      font-size:14px;
+      margin:10px 0 0;
+    }
+    .legend-item{display:flex;align-items:center;gap:7px}
+    .swatch{width:18px;height:10px;border-radius:999px;background:#999;display:inline-block}
+    .swatch.blue{background:var(--blue)}
+    .swatch.green{background:var(--green)}
+    .swatch.yellow{background:var(--yellow)}
+    .swatch.gray{background:#7f7f7f}
+    .swatch.white{background:#fff;border:1px solid #9e9e9e}
+
+    .chart-wrap{
+      border:1px solid #d8d8d8;
+      border-radius:13px;
+      background:#fff;
+      padding:12px;
+      overflow:hidden;
+    }
+    svg{max-width:100%;height:auto;display:block}
+    .axis text,.tickText{font-size:12px;fill:#666}
+    .axisLine{stroke:#777;stroke-width:1}
+    .gridLine{stroke:#e4e4e4;stroke-width:1}
+    .curveBefore{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round}
+    .curveAfter{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-dasharray:8 7}
+    .curveCredit{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 6}
+    .labelText{font-size:13px;fill:#333;font-weight:700}
+    .smallText{font-size:12px;fill:#666}
+    .diagramText{font-size:13px;fill:#333}
+    .diagramSmall{font-size:12px;fill:#666}
+    .diagramBold{font-size:13px;fill:#222;font-weight:700}
+
+    .explain-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+    }
+    .explain-card{
+      border:1px solid #d8d8d8;
+      border-radius:12px;
+      padding:14px 15px;
+      background:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .explain-card:before{
+      content:"";
+      position:absolute;
+      left:0;top:0;bottom:0;
+      width:7px;
+      background:var(--yellow);
+    }
+    .explain-card h3{padding-left:8px}
+    .explain-card p{padding-left:8px;margin-bottom:0}
+
+    .mini-list{
+      margin:10px 0 0;
+      padding-left:18px;
+    }
+    .mini-list li{margin-bottom:6px}
+    .mini-list li::marker{color:var(--yellow)}
+
+    .edit-strip{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin:12px 0 0;
+    }
+
+    .note-box{
+      margin-top:14px;
+      padding:12px 14px;
+      background:#fff8df;
+      border:1px solid #ffe08a;
+      border-radius:12px;
+      color:#4e4200;
+      font-size:14px;
+    }
+
+    .footer-note{
+      border-top:1px solid #ddd;
+      margin-top:24px;
+      padding-top:12px;
+      color:#777;
+      font-size:13px;
+    }
+
+    @media(max-width:900px){
+      .intro-grid,.control-grid,.explain-grid{grid-template-columns:1fr}
+      .result-grid{grid-template-columns:repeat(2,1fr)}
+      .name-row{grid-template-columns:1fr;gap:8px}
+      .top-meta{grid-template-columns:1fr;gap:2px;text-align:center}
+      .top-meta div:nth-child(3){text-align:center}
+      .section-row{grid-template-columns:1fr}
+      .badge{position:static;width:54px;height:44px;font-size:18px}
+      .worksheet{padding:16px 16px 28px}
+      .rule{margin-left:-16px;margin-right:-16px}
+    }
+    @media(max-width:560px){
+      .control-grid{gap:12px}
+      .control-row{grid-template-columns:1fr}
+      .result-grid{grid-template-columns:1fr}
+      .edit-strip{grid-template-columns:1fr}
+    }
+
+    @media print{
+      body{background:#fff}
+      .app{margin:0;padding:0;max-width:none}
+      .worksheet{box-shadow:none;border:0;padding:16mm 18mm}
+      button,.toolbar{display:none!important}
+      .badge{position:static}
+      input[type="range"]{display:none}
+      .controls{break-inside:avoid}
+      .section-row{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <article class="worksheet">
+      <div class="top-meta">
+        <div>KLI</div>
+        <div>Wirtschaft</div>
+        <div>Einkommen und Steuern</div>
+      </div>
+      <div class="rule"></div>
+      <div class="name-row">
+        <div>Name: <span class="line"></span></div>
+        <div>Klasse: <span class="line" style="min-width:90px"></span></div>
+        <div>Datum: <span class="line" style="min-width:130px"></span></div>
+      </div>
+
+      <h1>Die Lohnsteuer – was sich durch Freibeträge und eine Steuererklärung verändert</h1>
+
+      <section class="section-row">
+        <div class="badge">M1</div>
+        <div class="box">
+          <div class="box-title">Kurzüberblick</div>
+          <div class="box-body intro-grid">
+            <div>
+              <h2>Lohnsteuer ist eine Vorauszahlung</h2>
+              <p>Bei Arbeitnehmerinnen und Arbeitnehmern wird die Lohnsteuer normalerweise direkt vom Arbeitgeber einbehalten und an das Finanzamt abgeführt. Man merkt das auf der Gehaltsabrechnung: Vom Bruttolohn bleibt nach Steuern und Sozialabgaben weniger Nettolohn übrig.</p>
+              <p>Die Einkommensteuererklärung prüft später das ganze Jahr. Das Finanzamt schaut dann: Wie hoch war das Jahreseinkommen? Wie viel Lohnsteuer wurde schon bezahlt? Welche Ausgaben dürfen berücksichtigt werden?</p>
+              <div class="formula"><strong>Entscheidend:</strong> Absetzbare Ausgaben senken meist nicht die Steuer eins zu eins. Sie senken zuerst das zu versteuernde Einkommen. Die Steuer sinkt danach nur um den Teil, der auf dieses Einkommen entfallen wäre.</div>
+            </div>
+            <div class="plain-card">
+              <h2>Das Grundprinzip</h2>
+              <p><strong>Ohne Erklärung:</strong> Die Lohnsteuer wird nach den Daten berechnet, die dem Arbeitgeber vorliegen.</p>
+              <p><strong>Mit Erklärung:</strong> Zusätzliche Ausgaben können das zu versteuernde Einkommen senken oder direkt die Steuer vermindern.</p>
+              <p><strong>Ergebnis:</strong> Wurde im Laufe des Jahres zu viel Lohnsteuer abgeführt, kommt eine Rückerstattung. Wurde zu wenig abgeführt, kann eine Nachzahlung entstehen.</p>
+              <div class="toolbar">
+                <button class="green" id="printBtn" type="button">Drucken / PDF</button>
+                <button class="secondary" id="resetBtn" type="button">M2-Werte laden</button>
+                <button class="yellow" id="gfb2025Btn" type="button">Grundfreibetrag 2025</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">VT1</div>
+        <div class="box">
+          <div class="box-title">Eingaben verändern: Einkommen, Freibetrag und erklärte Ausgaben</div>
+          <div class="box-body">
+            <div class="control-grid">
+              <div class="controls" aria-label="Steuermodell bearbeiten">
+                <div class="control-row">
+                  <div class="control-label">
+                    <label for="salary">Jahresbruttolohn</label>
+                    <input id="salary" type="range" min="0" max="100000" step="500" value="36000">
+                    <span class="hint">Das Einkommen, von dem im vereinfachten Modell ausgegangen wird.</span>
+                  </div>
+                  <input id="salaryNum" type="number" min="0" max="100000" step="500" value="36000">
+                </div>
+                <div class="control-row">
+                  <div class="control-label">
+                    <label for="allowance">Grundfreibetrag</label>
+                    <input id="allowance" type="range" min="0" max="25000" step="100" value="11000">
+                    <span class="hint">Bis zu diesem Betrag fällt im Modell keine Einkommensteuer an.</span>
+                  </div>
+                  <input id="allowanceNum" type="number" min="0" max="25000" step="100" value="11000">
+                </div>
+                <div class="control-row">
+                  <div class="control-label">
+                    <label for="deductions">Erklärte Ausgaben / zusätzlicher Freibetrag</label>
+                    <input id="deductions" type="range" min="0" max="30000" step="250" value="5000">
+                    <span class="hint">Werbungskosten, Sonderausgaben oder außergewöhnliche Belastungen senken das zu versteuernde Einkommen.</span>
+                  </div>
+                  <input id="deductionsNum" type="number" min="0" max="30000" step="250" value="5000">
+                </div>
+                <div class="control-row">
+                  <div class="control-label">
+                    <label for="taxCredit">Direkte Steuerermäßigung</label>
+                    <input id="taxCredit" type="range" min="0" max="10000" step="100" value="0">
+                    <span class="hint">Handwerkerleistungen oder haushaltsnahe Dienstleistungen wirken im Modell direkt steuermindernd.</span>
+                  </div>
+                  <input id="taxCreditNum" type="number" min="0" max="10000" step="100" value="0">
+                </div>
+                <div class="control-row">
+                  <div class="control-label">
+                    <label for="paidTax">Bereits abgeführte Lohnsteuer</label>
+                    <input id="paidTax" type="range" min="0" max="35000" step="100" value="7100">
+                    <span class="hint">Das ist die Summe, die im Jahr schon über die Gehaltsabrechnung gezahlt wurde.</span>
+                  </div>
+                  <input id="paidTaxNum" type="number" min="0" max="35000" step="100" value="7100">
+                </div>
+                <label class="checkbox-row">
+                  <input id="autoPaid" type="checkbox">
+                  <span>Bereits abgeführte Lohnsteuer automatisch ungefähr so setzen, als wäre keine Erklärung abgegeben worden.</span>
+                </label>
+              </div>
+
+              <div>
+                <div class="result-grid">
+                  <div class="result-card">
+                    <div class="kicker">Ohne Erklärung</div>
+                    <div class="value" id="taxBeforeOut">–</div>
+                    <div class="note">geschätzte Steuer nach normaler Kurve</div>
+                  </div>
+                  <div class="result-card">
+                    <div class="kicker">Mit Erklärung</div>
+                    <div class="value" id="taxAfterOut">–</div>
+                    <div class="note">nach Ausgaben und Steuerermäßigung</div>
+                  </div>
+                  <div class="result-card positive">
+                    <div class="kicker">Steuerersparnis</div>
+                    <div class="value" id="savingOut">–</div>
+                    <div class="note">Differenz zwischen beiden Rechnungen</div>
+                  </div>
+                  <div class="result-card" id="refundCard">
+                    <div class="kicker" id="refundTitle">Rückerstattung</div>
+                    <div class="value" id="refundOut">–</div>
+                    <div class="note" id="refundNote">wenn schon mehr gezahlt wurde als nötig</div>
+                  </div>
+                </div>
+                <div class="note-box" id="interpretation">–</div>
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch blue"></span>Steuer ohne Erklärung</span>
+                  <span class="legend-item"><span class="swatch green"></span>Steuerkurve nach erklärten Ausgaben</span>
+                  <span class="legend-item"><span class="swatch yellow"></span>direkte Steuerermäßigung</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">M2</div>
+        <div class="box">
+          <div class="box-title">Verschiebung der Steuerkurve</div>
+          <div class="box-body">
+            <p>Die blaue Kurve zeigt die Steuer, wenn nur der Grundfreibetrag berücksichtigt wird. Die grüne gestrichelte Kurve zeigt, was passiert, wenn zusätzlich Ausgaben erklärt werden: Die Kurve beginnt später. Anschaulich gesagt wird ein weiterer Teil des Einkommens aus der Besteuerung herausgenommen. Eine direkte Steuerermäßigung verschiebt die Kurve dagegen nicht nach rechts, sondern drückt die Steuer nach unten.</p>
+            <div class="chart-wrap">
+              <svg id="curveSvg" viewBox="0 0 780 390" role="img" aria-label="Steuerkurve vor und nach erklärten Ausgaben"></svg>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch blue"></span>vor der Erklärung</span>
+              <span class="legend-item"><span class="swatch green"></span>nach erklärten Ausgaben</span>
+              <span class="legend-item"><span class="swatch yellow"></span>nach direkter Steuerermäßigung</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">M3</div>
+        <div class="box">
+          <div class="box-title">Bearbeitbares M2-Diagramm aus dem Arbeitsblatt</div>
+          <div class="box-body">
+            <div class="edit-strip">
+              <label>Überschrift im Diagramm
+                <input id="diagramHeading" type="text" value="Die Einkommensteuererklärung">
+              </label>
+              <label>Beschriftung unter dem Diagramm
+                <input id="diagramCaption" type="text" value="Links: Lohnsteuer ohne Erklärung. Rechts: Lohnsteuer mit erklärten Ausgaben.">
+              </label>
+            </div>
+            <div class="chart-wrap" style="margin-top:14px">
+              <svg id="barSvg" viewBox="0 0 780 520" role="img" aria-label="Balkendiagramm mit Grundfreibetrag und erklärten Ausgaben"></svg>
+            </div>
+            <div class="toolbar">
+              <button id="downloadSvgBtn" class="secondary" type="button">Diagramm als SVG speichern</button>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch green"></span>Grundfreibetrag</span>
+              <span class="legend-item"><span class="swatch yellow"></span>erklärte Ausgaben</span>
+              <span class="legend-item"><span class="swatch white"></span>steuerpflichtiger Anteil</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">VT2</div>
+        <div class="box">
+          <div class="box-title">Warum Ausgaben nicht automatisch vollständig erstattet werden</div>
+          <div class="box-body">
+            <p>Ein häufiger Denkfehler lautet: „Ich gebe 5.000&nbsp;€ Ausgaben an, also bekomme ich 5.000&nbsp;€ zurück.“ So funktioniert es nicht. Die meisten Ausgaben werden vom Einkommen abgezogen. Dadurch wird nur der Teil niedriger besteuert, der vorher oberhalb des Freibetrags lag.</p>
+            <p>Bei einem höheren Einkommen ist der Effekt meistens stärker, weil jeder zusätzliche Euro eher in einem höheren Bereich der Steuerkurve liegt. Bei einem sehr niedrigen Einkommen kann eine Ausgabe dagegen kaum Wirkung haben, wenn ohnehin keine oder nur wenig Steuer anfällt.</p>
+            <div class="formula"><strong>Merksatz:</strong> Absetzbare Ausgabe ≠ Rückerstattung. Absetzbare Ausgabe senkt meistens das zu versteuernde Einkommen. Die Rückerstattung hängt davon ab, wie viel Steuer vorher tatsächlich auf diesen Einkommensbereich entfiel.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">VT3</div>
+        <div class="box">
+          <div class="box-title">Vier Arten von Angaben in der Steuererklärung</div>
+          <div class="box-body">
+            <div class="explain-grid">
+              <div class="explain-card">
+                <h3>Werbungskosten</h3>
+                <p>Kosten, die durch die berufliche Tätigkeit entstehen. Dazu gehören zum Beispiel Fahrtkosten, Arbeitsmittel oder Fortbildungen. Sie senken das zu versteuernde Einkommen, soweit sie steuerlich berücksichtigt werden.</p>
+              </div>
+              <div class="explain-card">
+                <h3>Sonderausgaben</h3>
+                <p>Private Ausgaben, die der Staat steuerlich begünstigt. Typische Beispiele sind Vorsorgeaufwendungen oder Spenden. Auch sie können das zu versteuernde Einkommen verringern.</p>
+              </div>
+              <div class="explain-card">
+                <h3>Außergewöhnliche Belastungen</h3>
+                <p>Besondere Kosten, die nicht bei jedem Menschen entstehen, etwa bestimmte Krankheitskosten. Sie werden nicht beliebig berücksichtigt, können aber die Steuerlast senken.</p>
+              </div>
+              <div class="explain-card">
+                <h3>Steuerermäßigungen</h3>
+                <p>Diese wirken anders: Sie senken nicht zuerst das Einkommen, sondern direkt die Steuer. Beispiele sind haushaltsnahe Dienstleistungen oder bestimmte Handwerkerleistungen.</p>
+              </div>
+            </div>
+            <div class="note-box">Dieses HTML ist ein vereinfachtes Anschauungsmodell. Es ersetzt keinen amtlichen Steuerrechner und keine Steuerberatung. Für den Zusammenhang zwischen Lohnsteuer, Grundfreibetrag, erklärten Ausgaben und möglicher Erstattung ist es aber genau das richtige Niveau.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">Interaktives Modell zur Lohnsteuer und Einkommensteuererklärung. Werte gerundet, Steuerkurve vereinfacht.</div>
+    </article>
+  </main>
+
+  <script>
+    const € = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
+    const num = new Intl.NumberFormat('de-DE', { maximumFractionDigits:0 });
+
+    const ids = ['salary','allowance','deductions','taxCredit','paidTax'];
+    const state = {
+      salary:36000,
+      allowance:11000,
+      deductions:5000,
+      taxCredit:0,
+      paidTax:7100,
+      autoPaid:false
+    };
+
+    function money(v){ return €.format(Math.round(v)); }
+    function compact(v){ return num.format(Math.round(v)); }
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+    // Vereinfachtes Progressionsmodell: nicht amtlich, aber für die Form der Steuerkurve brauchbar.
+    function modelTax(income, allowance){
+      const taxable = Math.max(0, income - allowance);
+      if(taxable <= 0) return 0;
+      const rate = 0.18 + 0.22 * (1 - Math.exp(-taxable / 40000));
+      return taxable * rate;
+    }
+
+    function taxBefore(){ return modelTax(state.salary, state.allowance); }
+    function taxAfterNoCredit(){ return modelTax(Math.max(0, state.salary - state.deductions), state.allowance); }
+    function taxAfter(){ return Math.max(0, taxAfterNoCredit() - state.taxCredit); }
+
+    function syncInputsFromState(){
+      ids.forEach(id=>{
+        const r = document.getElementById(id);
+        const n = document.getElementById(id+'Num');
+        if(!r || !n) return;
+        r.value = state[id];
+        n.value = state[id];
+      });
+      document.getElementById('autoPaid').checked = state.autoPaid;
+    }
+
+    function readInput(id, value){
+      const r = document.getElementById(id);
+      const min = Number(r.min || 0), max = Number(r.max || 999999);
+      state[id] = clamp(Number(value || 0), min, max);
+      if(id !== 'paidTax') {
+        if(state.autoPaid){ state.paidTax = Math.round(taxBefore()/100)*100; }
+      } else {
+        state.autoPaid = false;
+        document.getElementById('autoPaid').checked = false;
+      }
+      syncInputsFromState();
+      updateAll();
+    }
+
+    ids.forEach(id=>{
+      document.getElementById(id).addEventListener('input', e=>readInput(id, e.target.value));
+      document.getElementById(id+'Num').addEventListener('input', e=>readInput(id, e.target.value));
+    });
+
+    document.getElementById('autoPaid').addEventListener('change', e=>{
+      state.autoPaid = e.target.checked;
+      if(state.autoPaid){ state.paidTax = Math.round(taxBefore()/100)*100; }
+      syncInputsFromState();
+      updateAll();
+    });
+    document.getElementById('diagramHeading').addEventListener('input', updateAll);
+    document.getElementById('diagramCaption').addEventListener('input', updateAll);
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      Object.assign(state,{salary:36000, allowance:11000, deductions:5000, taxCredit:0, paidTax:7100, autoPaid:false});
+      syncInputsFromState(); updateAll();
+    });
+    document.getElementById('gfb2025Btn').addEventListener('click', ()=>{
+      state.allowance = 12096;
+      if(state.autoPaid){ state.paidTax = Math.round(taxBefore()/100)*100; }
+      syncInputsFromState(); updateAll();
+    });
+
+    function updateCards(){
+      const before = taxBefore();
+      const after = taxAfter();
+      const saving = Math.max(0, before - after);
+      const balance = state.paidTax - after;
+      document.getElementById('taxBeforeOut').textContent = money(before);
+      document.getElementById('taxAfterOut').textContent = money(after);
+      document.getElementById('savingOut').textContent = money(saving);
+      const refundCard = document.getElementById('refundCard');
+      const refundTitle = document.getElementById('refundTitle');
+      const refundNote = document.getElementById('refundNote');
+      if(balance >= 0){
+        refundCard.classList.add('positive');
+        refundCard.classList.remove('warning');
+        refundTitle.textContent = 'Rückerstattung';
+        document.getElementById('refundOut').textContent = money(balance);
+        refundNote.textContent = 'weil mehr Lohnsteuer gezahlt wurde als die neue Jahressteuer';
+      } else {
+        refundCard.classList.remove('positive');
+        refundCard.classList.add('warning');
+        refundTitle.textContent = 'Nachzahlung';
+        document.getElementById('refundOut').textContent = money(Math.abs(balance));
+        refundNote.textContent = 'weil weniger Lohnsteuer gezahlt wurde als die neue Jahressteuer';
+      }
+
+      const taxableBefore = Math.max(0, state.salary - state.allowance);
+      const taxableAfter = Math.max(0, state.salary - state.allowance - state.deductions);
+      const direct = state.taxCredit > 0 ? ` Zusätzlich senkt die direkte Steuerermäßigung die Steuer um ${money(state.taxCredit)}, soweit überhaupt noch Steuer übrig ist.` : '';
+      document.getElementById('interpretation').innerHTML = `Bei einem Jahreslohn von <strong>${money(state.salary)}</strong> bleiben durch den Grundfreibetrag zunächst <strong>${money(state.allowance)}</strong> steuerfrei. Ohne weitere Angaben liegen ungefähr <strong>${money(taxableBefore)}</strong> oberhalb dieses Freibetrags. Durch die erklärten Ausgaben sinkt dieser steuerpflichtige Anteil im Modell auf <strong>${money(taxableAfter)}</strong>.${direct}`;
+    }
+
+    function makeSvg(tag, attrs={}, text=''){
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+      if(text !== '') el.textContent = text;
+      return el;
+    }
+    function clearSvg(svg){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
+
+    function drawCurve(){
+      const svg = document.getElementById('curveSvg');
+      clearSvg(svg);
+      const w=780,h=390, left=64,right=26,top=24,bottom=54;
+      const plotW=w-left-right, plotH=h-top-bottom;
+      const maxIncome = Math.max(90000, Math.ceil((state.salary+20000)/10000)*10000);
+      const maxTax = Math.max(12000, modelTax(maxIncome, state.allowance));
+      const xScale = x => left + (x/maxIncome)*plotW;
+      const yScale = y => top + plotH - (y/maxTax)*plotH;
+
+      for(let i=0;i<=5;i++){
+        const yVal=maxTax*i/5;
+        const y=yScale(yVal);
+        svg.appendChild(makeSvg('line',{x1:left,y1:y,x2:w-right,y2:y,class:'gridLine'}));
+        svg.appendChild(makeSvg('text',{x:left-10,y:y+4,'text-anchor':'end',class:'tickText'}, compact(yVal)+' €'));
+      }
+      for(let i=0;i<=6;i++){
+        const xVal=maxIncome*i/6;
+        const x=xScale(xVal);
+        svg.appendChild(makeSvg('line',{x1:x,y1:top,x2:x,y2:top+plotH,class:'gridLine'}));
+        svg.appendChild(makeSvg('text',{x:x,y:top+plotH+24,'text-anchor':'middle',class:'tickText'}, compact(xVal/1000)+'k'));
+      }
+      svg.appendChild(makeSvg('line',{x1:left,y1:top+plotH,x2:w-right,y2:top+plotH,class:'axisLine'}));
+      svg.appendChild(makeSvg('line',{x1:left,y1:top,x2:left,y2:top+plotH,class:'axisLine'}));
+      svg.appendChild(makeSvg('text',{x:left+plotW/2,y:h-10,'text-anchor':'middle',class:'smallText'},'Jahreseinkommen'));
+      svg.appendChild(makeSvg('text',{x:16,y:top+plotH/2,transform:`rotate(-90 16 ${top+plotH/2})`,'text-anchor':'middle',class:'smallText'},'geschätzte Steuer'));
+
+      function pathFor(fn){
+        let d='';
+        const steps=110;
+        for(let i=0;i<=steps;i++){
+          const income=maxIncome*i/steps;
+          const y=fn(income);
+          d += (i===0?'M':'L') + xScale(income).toFixed(1) + ' ' + yScale(y).toFixed(1) + ' ';
+        }
+        return d;
+      }
+      const p1 = makeSvg('path',{d:pathFor(x=>modelTax(x,state.allowance)),class:'curveBefore'});
+      const p2 = makeSvg('path',{d:pathFor(x=>modelTax(Math.max(0,x-state.deductions),state.allowance)),class:'curveAfter'});
+      const p3 = makeSvg('path',{d:pathFor(x=>Math.max(0,modelTax(Math.max(0,x-state.deductions),state.allowance)-state.taxCredit)),class:'curveCredit'});
+      svg.appendChild(p1); svg.appendChild(p2); if(state.taxCredit>0) svg.appendChild(p3);
+
+      const before = taxBefore();
+      const afterDeduct = taxAfterNoCredit();
+      const after = taxAfter();
+      const xb=xScale(state.salary), yb=yScale(before), yd=yScale(afterDeduct), ya=yScale(after);
+      svg.appendChild(makeSvg('line',{x1:xb,y1:yb,x2:xb,y2:ya,stroke:'#999','stroke-width':'1.5','stroke-dasharray':'4 5'}));
+      svg.appendChild(makeSvg('circle',{cx:xb,cy:yb,r:6,fill:'var(--blue)',stroke:'#fff','stroke-width':2}));
+      svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:'var(--green)',stroke:'#fff','stroke-width':2}));
+      if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:'var(--yellow)',stroke:'#fff','stroke-width':2}));
+      svg.appendChild(makeSvg('text',{x:xb+10,y:yb-10,class:'labelText'}, 'ohne Erklärung: '+money(before)));
+      svg.appendChild(makeSvg('text',{x:xb+10,y:yd+18,class:'labelText'}, 'mit Ausgaben: '+money(afterDeduct)));
+      if(state.taxCredit>0) svg.appendChild(makeSvg('text',{x:xb+10,y:ya+34,class:'labelText'}, 'nach Ermäßigung: '+money(after)));
+
+      const threshold1 = xScale(state.allowance);
+      const threshold2 = xScale(state.allowance + state.deductions);
+      svg.appendChild(makeSvg('line',{x1:threshold1,y1:top,x2:threshold1,y2:top+plotH,stroke:'#777','stroke-width':'1','stroke-dasharray':'4 4'}));
+      svg.appendChild(makeSvg('line',{x1:threshold2,y1:top,x2:threshold2,y2:top+plotH,stroke:'var(--green)','stroke-width':'1.5','stroke-dasharray':'4 4'}));
+      svg.appendChild(makeSvg('text',{x:threshold1+5,y:top+14,class:'smallText'},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:threshold2+5,y:top+31,class:'smallText'},'Start nach Ausgaben'));
+
+      if(state.deductions>0){
+        const arrowY=top+plotH-34;
+        svg.appendChild(makeSvg('line',{x1:threshold1,y1:arrowY,x2:threshold2,y2:arrowY,stroke:'var(--yellow)','stroke-width':'4','stroke-linecap':'round'}));
+        svg.appendChild(makeSvg('text',{x:(threshold1+threshold2)/2,y:arrowY-8,'text-anchor':'middle',class:'labelText'},'Kurve verschiebt sich um '+money(state.deductions)));
+      }
+    }
+
+    function drawBarDiagram(){
+      const svg = document.getElementById('barSvg');
+      clearSvg(svg);
+      const w=780,h=520;
+      const heading = document.getElementById('diagramHeading').value || 'Die Einkommensteuererklärung';
+      const caption = document.getElementById('diagramCaption').value || '';
+      svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:h,fill:'#fff'}));
+      svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:42,fill:'var(--blue)'}));
+      svg.appendChild(makeSvg('text',{x:15,y:27,fill:'#fff','font-weight':'700','font-size':'17'},heading));
+
+      const top=86, base=405, maxH=292;
+      const maxVal = Math.max(state.salary, state.allowance + state.deductions, 42000);
+      const scale = v => maxH * (v/maxVal);
+      const bw=84;
+      const leftX=165, rightX=455;
+      const gfH = Math.min(scale(state.allowance), maxH);
+      const dedH = Math.min(scale(state.deductions), Math.max(0, maxH-gfH));
+      const whiteLeftH = Math.max(0, scale(state.salary) - gfH);
+      const whiteRightH = Math.max(0, scale(state.salary) - gfH - dedH);
+      const salaryH = Math.min(scale(state.salary), maxH);
+
+      function barGroup(x, withDeduction){
+        svg.appendChild(makeSvg('rect',{x:x,y:base-salaryH,width:bw,height:salaryH,fill:'#fff',stroke:'#7f7f7f','stroke-width':'2'}));
+        svg.appendChild(makeSvg('rect',{x:x,y:base-gfH,width:bw,height:gfH,fill:'var(--green)',stroke:'#7f7f7f','stroke-width':'1'}));
+        if(withDeduction && dedH>0){
+          svg.appendChild(makeSvg('rect',{x:x,y:base-gfH-dedH,width:bw,height:dedH,fill:'var(--yellow)',stroke:'#7f7f7f','stroke-width':'1'}));
+        }
+      }
+      barGroup(leftX,false);
+      barGroup(rightX,true);
+
+      // arrows next to bars
+      function doubleArrow(x,y1,y2,color){
+        svg.appendChild(makeSvg('line',{x1:x,y1:y1,x2:x,y2:y2,stroke:color,'stroke-width':'2'}));
+        svg.appendChild(makeSvg('polygon',{points:`${x},${y1-7} ${x-5},${y1+3} ${x+5},${y1+3}`,fill:color}));
+        svg.appendChild(makeSvg('polygon',{points:`${x},${y2+7} ${x-5},${y2-3} ${x+5},${y2-3}`,fill:color}));
+      }
+      doubleArrow(leftX+bw+24, base-salaryH, base-gfH, '#777');
+      doubleArrow(leftX+bw+24, base-gfH, base, 'var(--green)');
+      doubleArrow(rightX+bw+24, base-salaryH, base-gfH-dedH, '#777');
+      if(dedH>1) doubleArrow(rightX+bw+24, base-gfH-dedH, base-gfH, 'var(--yellow)');
+      doubleArrow(rightX+bw+24, base-gfH, base, 'var(--green)');
+
+      const beforeTaxable = Math.max(0,state.salary-state.allowance);
+      const afterTaxable = Math.max(0,state.salary-state.allowance-state.deductions);
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-salaryH+95,class:'diagramText'},'Zu versteuernder Anteil'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-salaryH+119,class:'diagramBold'},'ca. '+money(beforeTaxable)));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+42,class:'diagramText',fill:'var(--green)'},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+65,class:'diagramBold',fill:'var(--green)'},'ca. '+money(state.allowance)));
+
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-salaryH+95,class:'diagramText'},'Zu versteuernder Anteil'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-salaryH+119,class:'diagramBold'},'ca. '+money(afterTaxable)));
+      if(state.deductions>0){
+        svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH-dedH+18,class:'diagramText',fill:'#b88700'},'Erklärte Ausgaben'));
+        svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH-dedH+40,class:'diagramBold',fill:'#b88700'},'ca. '+money(state.deductions)));
+      }
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+42,class:'diagramText',fill:'var(--green)'},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+65,class:'diagramBold',fill:'var(--green)'},'ca. '+money(state.allowance)));
+
+      const before = taxBefore();
+      const after = taxAfter();
+      const balance = state.paidTax-after;
+      svg.appendChild(makeSvg('text',{x:leftX+bw/2,y:base+45,'text-anchor':'middle',class:'diagramBold'},'Ohne Erklärung'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw/2,y:base+69,'text-anchor':'middle',class:'diagramText'},'abgeführt: '+money(state.paidTax)));
+      svg.appendChild(makeSvg('text',{x:rightX+bw/2,y:base+45,'text-anchor':'middle',class:'diagramBold'},'Mit Erklärung'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw/2,y:base+69,'text-anchor':'middle',class:'diagramText'},'neue Steuer: '+money(after)));
+      svg.appendChild(makeSvg('text',{x:rightX+bw/2,y:base+93,'text-anchor':'middle',class:'diagramText'},(balance>=0?'Rückerstattung: ':'Nachzahlung: ')+money(Math.abs(balance))));
+
+      svg.appendChild(makeSvg('text',{x:20,y:h-22,class:'diagramSmall'},'M2: '+caption));
+      svg.appendChild(makeSvg('text',{x:w-20,y:h-22,'text-anchor':'end',class:'diagramSmall'},'Modellwerte, gerundet'));
+    }
+
+    function updateAll(){
+      updateCards();
+      drawCurve();
+      drawBarDiagram();
+    }
+
+    document.getElementById('downloadSvgBtn').addEventListener('click',()=>{
+      const svg = document.getElementById('barSvg');
+      const clone = svg.cloneNode(true);
+      clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      const data = new XMLSerializer().serializeToString(clone);
+      const blob = new Blob([data], {type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'm2-lohnsteuer-diagramm.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    syncInputsFromState();
+    updateAll();
+  </script>
+</body>
+</html>
