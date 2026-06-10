@@ -613,8 +613,11 @@
   </main>
 
   <script>
-    const € = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
+    const euroFormatter = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
     const num = new Intl.NumberFormat('de-DE', { maximumFractionDigits:0 });
+    const BLUE = '#5b9bd5';
+    const YELLOW = '#ffc000';
+    const GREEN = '#70ad47';
 
     const ids = ['salary','allowance','deductions','taxCredit','paidTax'];
     const state = {
@@ -626,7 +629,7 @@
       autoPaid:false
     };
 
-    function money(v){ return €.format(Math.round(v)); }
+    function money(v){ return euroFormatter.format(Math.round(v)); }
     function compact(v){ return num.format(Math.round(v)); }
     function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
 
@@ -777,9 +780,9 @@
       const after = taxAfter();
       const xb=xScale(state.salary), yb=yScale(before), yd=yScale(afterDeduct), ya=yScale(after);
       svg.appendChild(makeSvg('line',{x1:xb,y1:yb,x2:xb,y2:ya,stroke:'#999','stroke-width':'1.5','stroke-dasharray':'4 5'}));
-      svg.appendChild(makeSvg('circle',{cx:xb,cy:yb,r:6,fill:'var(--blue)',stroke:'#fff','stroke-width':2}));
-      svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:'var(--green)',stroke:'#fff','stroke-width':2}));
-      if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:'var(--yellow)',stroke:'#fff','stroke-width':2}));
+      svg.appendChild(makeSvg('circle',{cx:xb,cy:yb,r:6,fill:BLUE,stroke:'#fff','stroke-width':2}));
+      svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:GREEN,stroke:'#fff','stroke-width':2}));
+      if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:YELLOW,stroke:'#fff','stroke-width':2}));
       svg.appendChild(makeSvg('text',{x:xb+10,y:yb-10,class:'labelText'}, 'ohne Erklärung: '+money(before)));
       svg.appendChild(makeSvg('text',{x:xb+10,y:yd+18,class:'labelText'}, 'mit Ausgaben: '+money(afterDeduct)));
       if(state.taxCredit>0) svg.appendChild(makeSvg('text',{x:xb+10,y:ya+34,class:'labelText'}, 'nach Ermäßigung: '+money(after)));
@@ -787,13 +790,13 @@
       const threshold1 = xScale(state.allowance);
       const threshold2 = xScale(state.allowance + state.deductions);
       svg.appendChild(makeSvg('line',{x1:threshold1,y1:top,x2:threshold1,y2:top+plotH,stroke:'#777','stroke-width':'1','stroke-dasharray':'4 4'}));
-      svg.appendChild(makeSvg('line',{x1:threshold2,y1:top,x2:threshold2,y2:top+plotH,stroke:'var(--green)','stroke-width':'1.5','stroke-dasharray':'4 4'}));
+      svg.appendChild(makeSvg('line',{x1:threshold2,y1:top,x2:threshold2,y2:top+plotH,stroke:GREEN,'stroke-width':'1.5','stroke-dasharray':'4 4'}));
       svg.appendChild(makeSvg('text',{x:threshold1+5,y:top+14,class:'smallText'},'Grundfreibetrag'));
       svg.appendChild(makeSvg('text',{x:threshold2+5,y:top+31,class:'smallText'},'Start nach Ausgaben'));
 
       if(state.deductions>0){
         const arrowY=top+plotH-34;
-        svg.appendChild(makeSvg('line',{x1:threshold1,y1:arrowY,x2:threshold2,y2:arrowY,stroke:'var(--yellow)','stroke-width':'4','stroke-linecap':'round'}));
+        svg.appendChild(makeSvg('line',{x1:threshold1,y1:arrowY,x2:threshold2,y2:arrowY,stroke:YELLOW,'stroke-width':'4','stroke-linecap':'round'}));
         svg.appendChild(makeSvg('text',{x:(threshold1+threshold2)/2,y:arrowY-8,'text-anchor':'middle',class:'labelText'},'Kurve verschiebt sich um '+money(state.deductions)));
       }
     }
@@ -805,7 +808,7 @@
       const heading = document.getElementById('diagramHeading').value || 'Die Einkommensteuererklärung';
       const caption = document.getElementById('diagramCaption').value || '';
       svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:h,fill:'#fff'}));
-      svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:42,fill:'var(--blue)'}));
+      svg.appendChild(makeSvg('rect',{x:0,y:0,width:w,height:42,fill:BLUE}));
       svg.appendChild(makeSvg('text',{x:15,y:27,fill:'#fff','font-weight':'700','font-size':'17'},heading));
 
       const top=86, base=405, maxH=292;
@@ -821,9 +824,9 @@
 
       function barGroup(x, withDeduction){
         svg.appendChild(makeSvg('rect',{x:x,y:base-salaryH,width:bw,height:salaryH,fill:'#fff',stroke:'#7f7f7f','stroke-width':'2'}));
-        svg.appendChild(makeSvg('rect',{x:x,y:base-gfH,width:bw,height:gfH,fill:'var(--green)',stroke:'#7f7f7f','stroke-width':'1'}));
+        svg.appendChild(makeSvg('rect',{x:x,y:base-gfH,width:bw,height:gfH,fill:GREEN,stroke:'#7f7f7f','stroke-width':'1'}));
         if(withDeduction && dedH>0){
-          svg.appendChild(makeSvg('rect',{x:x,y:base-gfH-dedH,width:bw,height:dedH,fill:'var(--yellow)',stroke:'#7f7f7f','stroke-width':'1'}));
+          svg.appendChild(makeSvg('rect',{x:x,y:base-gfH-dedH,width:bw,height:dedH,fill:YELLOW,stroke:'#7f7f7f','stroke-width':'1'}));
         }
       }
       barGroup(leftX,false);
@@ -836,17 +839,17 @@
         svg.appendChild(makeSvg('polygon',{points:`${x},${y2+7} ${x-5},${y2-3} ${x+5},${y2-3}`,fill:color}));
       }
       doubleArrow(leftX+bw+24, base-salaryH, base-gfH, '#777');
-      doubleArrow(leftX+bw+24, base-gfH, base, 'var(--green)');
+      doubleArrow(leftX+bw+24, base-gfH, base, GREEN);
       doubleArrow(rightX+bw+24, base-salaryH, base-gfH-dedH, '#777');
-      if(dedH>1) doubleArrow(rightX+bw+24, base-gfH-dedH, base-gfH, 'var(--yellow)');
-      doubleArrow(rightX+bw+24, base-gfH, base, 'var(--green)');
+      if(dedH>1) doubleArrow(rightX+bw+24, base-gfH-dedH, base-gfH, YELLOW);
+      doubleArrow(rightX+bw+24, base-gfH, base, GREEN);
 
       const beforeTaxable = Math.max(0,state.salary-state.allowance);
       const afterTaxable = Math.max(0,state.salary-state.allowance-state.deductions);
       svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-salaryH+95,class:'diagramText'},'Zu versteuernder Anteil'));
       svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-salaryH+119,class:'diagramBold'},'ca. '+money(beforeTaxable)));
-      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+42,class:'diagramText',fill:'var(--green)'},'Grundfreibetrag'));
-      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+65,class:'diagramBold',fill:'var(--green)'},'ca. '+money(state.allowance)));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+42,class:'diagramText',fill:GREEN},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:leftX+bw+55,y:base-gfH+65,class:'diagramBold',fill:GREEN},'ca. '+money(state.allowance)));
 
       svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-salaryH+95,class:'diagramText'},'Zu versteuernder Anteil'));
       svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-salaryH+119,class:'diagramBold'},'ca. '+money(afterTaxable)));
@@ -854,8 +857,8 @@
         svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH-dedH+18,class:'diagramText',fill:'#b88700'},'Erklärte Ausgaben'));
         svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH-dedH+40,class:'diagramBold',fill:'#b88700'},'ca. '+money(state.deductions)));
       }
-      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+42,class:'diagramText',fill:'var(--green)'},'Grundfreibetrag'));
-      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+65,class:'diagramBold',fill:'var(--green)'},'ca. '+money(state.allowance)));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+42,class:'diagramText',fill:GREEN},'Grundfreibetrag'));
+      svg.appendChild(makeSvg('text',{x:rightX+bw+55,y:base-gfH+65,class:'diagramBold',fill:GREEN},'ca. '+money(state.allowance)));
 
       const before = taxBefore();
       const after = taxAfter();
