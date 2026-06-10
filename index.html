@@ -1019,17 +1019,29 @@
       svg.appendChild(makeSvg('circle',{cx:xb,cy:yd,r:6,fill:COLORS.green,stroke:'#fff','stroke-width':2}));
       if(state.taxCredit>0) svg.appendChild(makeSvg('circle',{cx:xb,cy:ya,r:6,fill:COLORS.yellow,stroke:'#fff','stroke-width':2}));
 
-      const labelLines = [
-        {text:'ohne Erklärung: ' + money(before), fill:'#333333', cls:'labelText'},
-        {text:'Differenz: ' + money(diff), fill:COLORS.yellowDark, cls:'labelText'},
-        {text:'Mit Steuererklärung: ' + money(afterDeduct), fill:COLORS.greenDark, cls:'labelText'}
+      const beforeLabelLines = [
+        {text:'Steuerlast ohne Erklärung:', fill:'#333333', cls:'labelText'},
+        {text:money(before), fill:'#333333', cls:'labelText'}
+      ];
+      const afterLabelLines = [
+        {text:'Steuerlast mit Steuererklärung:', fill:COLORS.greenDark, cls:'labelText'},
+        {text:money(afterDeduct), fill:COLORS.greenDark, cls:'labelText'}
       ];
       if(state.taxCredit>0){
-        labelLines.push({text:'nach Ermäßigung: ' + money(after), fill:COLORS.yellowDark, cls:'smallText'});
+        afterLabelLines.push({text:'nach Ermäßigung: ' + money(after), fill:COLORS.yellowDark, cls:'smallText'});
       }
-      const labelBoxX = xb < left + plotW * 0.55 ? xb + 28 : xb - 250;
-      const labelBoxY = clamp((yb + yd) / 2 - 42, top + 28, top + plotH - 110);
-      addLabelBox(labelBoxX, labelBoxY, labelLines, 228);
+
+      // Beschriftungen bewusst getrennt setzen:
+      // links der blauen Kurve = Steuerlast ohne Erklärung,
+      // rechts der grünen Kurve = Steuerlast mit Steuererklärung.
+      const beforeBoxWidth = 220;
+      const afterBoxWidth = 250;
+      const beforeBoxX = xb - beforeBoxWidth - 34;
+      const beforeBoxY = yb - 48;
+      const afterBoxX = xb + 34;
+      const afterBoxY = yd + 14;
+      addLabelBox(beforeBoxX, beforeBoxY, beforeLabelLines, beforeBoxWidth);
+      addLabelBox(afterBoxX, afterBoxY, afterLabelLines, afterBoxWidth);
 
       const threshold1 = xScale(Math.min(maxIncome, state.allowance));
       const threshold2 = xScale(Math.min(maxIncome, state.allowance + state.deductions));
